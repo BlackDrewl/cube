@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #111318;
+  overflow: hidden;
+}
+
+#scene {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  /* Drags on the canvas turn the cube instead of scrolling or zooming the page */
+  touch-action: none;
+}
