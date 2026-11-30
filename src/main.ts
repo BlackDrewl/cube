@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { applyMoves, solved, type Cube } from "./cube/cube";
 import { parseMoves } from "./cube/notation";
+import { orientMoves, viewFrame } from "./cube/orientation";
 import { createCubeView } from "./scene/cubeView";
 import "./style.css";
 
@@ -40,6 +41,13 @@ scene.add(view.object);
 let state: Cube = solved();
 view.show(state);
 
+// The cube itself never rotates, so world directions are the cube's own directions.
+function currentFrame() {
+  const towards = camera.position.clone().sub(controls.target).normalize();
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  return viewFrame([towards.x, towards.y, towards.z], [up.x, up.y, up.z]);
+}
+
 declare global {
   interface Window {
     cube?: { apply(alg: string): void; reset(): void };
@@ -47,10 +55,11 @@ declare global {
 }
 
 // Console playground while developing: cube.apply("R U R' U'"), cube.reset().
+// Moves are read from where you're looking, so R is always the side on your right.
 if (import.meta.env.DEV) {
   window.cube = {
     apply(alg) {
-      state = applyMoves(state, parseMoves(alg));
+      state = applyMoves(state, orientMoves(parseMoves(alg), currentFrame()));
       view.show(state);
     },
     reset() {
