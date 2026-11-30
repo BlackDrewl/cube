@@ -1,3 +1,5 @@
+import { add, cross, dot, scale, type Vec3 } from "./vec";
+
 export const FACES = ["U", "R", "F", "D", "L", "B"] as const;
 export type Face = (typeof FACES)[number];
 
@@ -11,13 +13,11 @@ export type Cube = readonly Face[];
 export type Turns = 1 | 2 | 3;
 export type Move = { face: Face; turns: Turns };
 
-export type Vec3 = readonly [number, number, number];
-
 /** position is the centre of the small block the sticker sits on (each axis -1, 0 or 1). */
 export type Sticker = { face: Face; position: Vec3; normal: Vec3 };
 
 // Same axes as Three.js: +x right, +y up, +z towards the viewer (the front).
-const NORMAL: Record<Face, Vec3> = {
+export const NORMAL: Record<Face, Vec3> = {
   U: [0, 1, 0],
   R: [1, 0, 0],
   F: [0, 0, 1],
@@ -35,15 +35,6 @@ const GRID: Record<Face, { right: Vec3; down: Vec3 }> = {
   L: { right: [0, 0, 1], down: [0, -1, 0] },
   B: { right: [-1, 0, 0], down: [0, -1, 0] },
 };
-
-const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const scale = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 
 // Clockwise seen from outside is -90° around the face's normal: v' = n(n·v) - n×v.
 const turnClockwise = (v: Vec3, n: Vec3): Vec3 => add(scale(n, dot(n, v)), scale(cross(n, v), -1));
