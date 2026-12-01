@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { applyMoves, solved, type Cube } from "./cube/cube";
 import { parseMoves } from "./cube/notation";
 import { orientMoves, viewFrame } from "./cube/orientation";
 import { createCubeView } from "./scene/cubeView";
+import { createTurner } from "./scene/turner";
 import "./style.css";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#scene");
@@ -38,8 +38,8 @@ controls.maxDistance = 14;
 const view = createCubeView();
 scene.add(view.object);
 
-let state: Cube = solved();
-view.show(state);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const turner = createTurner(view, () => reducedMotion.matches);
 
 // The cube itself never rotates, so world directions are the cube's own directions.
 function currentFrame() {
@@ -59,12 +59,10 @@ declare global {
 if (import.meta.env.DEV) {
   window.cube = {
     apply(alg) {
-      state = applyMoves(state, orientMoves(parseMoves(alg), currentFrame()));
-      view.show(state);
+      turner.play(orientMoves(parseMoves(alg), currentFrame()));
     },
     reset() {
-      state = solved();
-      view.show(state);
+      turner.reset();
     },
   };
 }
@@ -77,8 +75,9 @@ new ResizeObserver(() => {
   camera.updateProjectionMatrix();
 }).observe(canvas);
 
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((now) => {
   // Damping eases the camera to a stop, so it needs updating every frame.
   controls.update();
+  turner.update(now);
   renderer.render(scene, camera);
 });
