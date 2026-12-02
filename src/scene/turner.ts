@@ -1,5 +1,6 @@
 import { applyMove, applyMoves, solved, type Cube, type Face, type Move } from "../cube/cube";
 import type { CubeView } from "./cubeView";
+import { easeOut } from "./ease";
 
 const QUARTER_TURN_MS = 120;
 const HALF_TURN_MS = 180;
@@ -16,8 +17,6 @@ export type Turner = {
   /** Call once per frame. */
   update(now: number): void;
 };
-
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 export function createTurner(
   view: Pick<CubeView, "show" | "turnLayer">,
