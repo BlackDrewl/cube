@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { parseMoves } from "./cube/notation";
 import { orientMoves, viewFrame } from "./cube/orientation";
+import { moveForKey, orbitForKey } from "./input/keys";
+import { createArrowOrbit } from "./scene/arrowOrbit";
 import { createCubeView } from "./scene/cubeView";
 import { createTurner } from "./scene/turner";
 import "./style.css";
@@ -40,13 +42,24 @@ scene.add(view.object);
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const turner = createTurner(view, () => reducedMotion.matches);
+const orbit = createArrowOrbit(camera, controls.target, () => reducedMotion.matches);
+controls.addEventListener("start", () => orbit.stop());
 
 // The cube itself never rotates, so world directions are the cube's own directions.
+// Mid-swing, moves are read from where the camera is heading: that's the view you'll see them in.
 function currentFrame() {
-  const towards = camera.position.clone().sub(controls.target).normalize();
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  const towards = (orbit.destination() ?? camera.position.clone().sub(controls.target)).normalize();
+  // The orbit controls keep the camera upright, so screen up is world up with the viewing direction taken out.
+  const up = new THREE.Vector3(0, 1, 0).addScaledVector(towards, -towards.y).normalize();
   return viewFrame([towards.x, towards.y, towards.z], [up.x, up.y, up.z]);
 }
+
+window.addEventListener("keydown", (event) => {
+  const move = moveForKey(event);
+  if (move) return turner.play(orientMoves([move], currentFrame()));
+  const swing = orbitForKey(event);
+  if (swing) orbit.nudge(...swing);
+});
 
 declare global {
   interface Window {
@@ -76,6 +89,7 @@ new ResizeObserver(() => {
 }).observe(canvas);
 
 renderer.setAnimationLoop((now) => {
+  orbit.update(now);
   // Damping eases the camera to a stop, so it needs updating every frame.
   controls.update();
   turner.update(now);
