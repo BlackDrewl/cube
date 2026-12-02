@@ -93,6 +93,65 @@ describe("turner", () => {
     expect(screen.cube).toEqual(after("R U"));
   });
 
+  it("holds a dragged layer without changing the cube", () => {
+    const { turner, angles, play } = setup();
+    play("U", 0);
+    turner.hold("R", 0.3);
+    expect(angles.get("R")).toBe(0.3);
+    expect(turner.state).toEqual(after("U"));
+  });
+
+  it("finishes a running turn when a layer is grabbed", () => {
+    const { turner, screen, rotated, play } = setup();
+    play("R U", 0);
+    turner.update(60);
+    turner.hold("F", 0.1);
+    expect(rotated()).toEqual(["F"]);
+    expect(screen.cube).toEqual(after("R U"));
+  });
+
+  it("springs back when let go before an eighth of a turn", () => {
+    const { turner, angles, rotated } = setup();
+    turner.hold("R", 0.7);
+    turner.release(0);
+    expect(turner.state).toEqual(solved());
+    expect(angles.get("R")).toBeCloseTo(0.7);
+    turner.update(80);
+    expect(rotated()).toEqual([]);
+  });
+
+  it("settles into the move when let go past an eighth of a turn", () => {
+    const { turner, angles, screen, rotated } = setup();
+    turner.hold("R", 0.9);
+    turner.release(0);
+    expect(turner.state).toEqual(after("R"));
+    expect(screen.cube).toEqual(after("R"));
+    expect(angles.get("R")).toBeCloseTo(0.9 - Math.PI / 2);
+    turner.update(80);
+    expect(rotated()).toEqual([]);
+  });
+
+  it("makes a prime or a double depending on how far it was dragged", () => {
+    const prime = setup();
+    prime.turner.hold("R", -1.2);
+    prime.turner.release(0);
+    expect(prime.turner.state).toEqual(after("R'"));
+
+    const double = setup();
+    double.turner.hold("R", -3);
+    double.turner.release(0);
+    expect(double.turner.state).toEqual(after("R2"));
+  });
+
+  it("drops a held layer when a key is pressed", () => {
+    const { turner, angles, play } = setup();
+    turner.hold("R", 1.2);
+    play("U", 0);
+    expect(angles.get("R")).toBe(0);
+    turner.release(0);
+    expect(turner.state).toEqual(after("U"));
+  });
+
   it("resets to solved in the middle of a turn", () => {
     const { turner, screen, rotated, play } = setup();
     play("R U", 0);
