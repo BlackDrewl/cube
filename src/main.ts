@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { parseMoves } from "./cube/notation";
 import { orientMoves, viewFrame } from "./cube/orientation";
 import { moveForKey, orbitForKey } from "./input/keys";
+import { enableLayerDrag } from "./input/layerDrag";
 import { createArrowOrbit } from "./scene/arrowOrbit";
 import { createCubeView } from "./scene/cubeView";
 import { createTurner } from "./scene/turner";
@@ -53,6 +54,8 @@ function currentFrame() {
   const up = new THREE.Vector3(0, 1, 0).addScaledVector(towards, -towards.y).normalize();
   return viewFrame([towards.x, towards.y, towards.z], [up.x, up.y, up.z]);
 }
+
+enableLayerDrag(canvas, camera, view.object, turner);
 
 window.addEventListener("keydown", (event) => {
   const move = moveForKey(event);
