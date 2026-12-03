@@ -14,30 +14,28 @@ const AXES: Vec3[] = [
 
 describe("dragTurn", () => {
   it("turns R clockwise when the front's right column is dragged up", () => {
-    expect(dragTurn([1, 1, 1], [0, 0, 1], [0, 1, 0])).toEqual({ face: "R", direction: 1 });
+    expect(dragTurn([1, 1, 1], [0, 0, 1], [0, 1, 0])).toEqual({ layer: { face: "R" }, direction: 1 });
   });
 
   it("turns U anticlockwise when the front's top row is dragged right", () => {
-    expect(dragTurn([0, 1, 1], [0, 0, 1], [1, 0, 0])).toEqual({ face: "U", direction: -1 });
+    expect(dragTurn([0, 1, 1], [0, 0, 1], [1, 0, 0])).toEqual({ layer: { face: "U" }, direction: -1 });
   });
 
-  it("leaves middle slices alone", () => {
-    expect(dragTurn([0, 1, 1], [0, 0, 1], [0, 1, 0])).toBeNull();
+  it("turns the middle layer when the front's middle column is dragged up", () => {
+    // L's middle turning anticlockwise is M', which lifts the front's middle column.
+    expect(dragTurn([0, 1, 1], [0, 0, 1], [0, 1, 0])).toEqual({ layer: { face: "L", middle: true }, direction: -1 });
   });
 
   it("moves every sticker the way it was dragged", () => {
     for (const { position, normal } of STICKERS) {
       const sticker = [position[0] + normal[0] / 2, position[1] + normal[1] / 2, position[2] + normal[2] / 2] as Vec3;
       const onSide = AXES.filter((a) => dot(a, normal) === 0);
-      const turns = onSide.map((along) => ({ along, turn: dragTurn(position, normal, along) }));
-      const inMiddle = position.filter((n) => n === 0).length;
-      // Corners can turn either way, edges one way, centres only in the middle.
-      expect(turns.filter(({ turn }) => turn).length).toBe([4, 2, 0][inMiddle]);
-
-      for (const { along, turn } of turns) {
-        if (!turn) continue;
+      for (const along of onSide) {
+        const turn = dragTurn(position, normal, along);
+        // The turned layer has to contain the block that was dragged.
+        expect(Math.abs(dot(position, NORMAL[turn.layer.face]))).toBe(turn.layer.middle ? 0 : 1);
         // A clockwise turn about n moves a point p along -n × p.
-        const moves = scale(cross(NORMAL[turn.face], sticker), -turn.direction);
+        const moves = scale(cross(NORMAL[turn.layer.face], sticker), -turn.direction);
         expect(dot(moves, along)).toBeGreaterThan(0);
       }
     }
