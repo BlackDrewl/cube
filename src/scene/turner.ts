@@ -1,4 +1,15 @@
-import { applyMove, applyMoves, sameLayer, solved, type Cube, type Layer, type Move, type Turns } from "../cube/cube";
+import {
+  applyMove,
+  applyMoves,
+  invertMoves,
+  sameLayer,
+  simplifyMoves,
+  solved,
+  type Cube,
+  type Layer,
+  type Move,
+  type Turns,
+} from "../cube/cube";
 import type { CubeView } from "./cubeView";
 import { easeOut } from "./ease";
 
@@ -16,6 +27,8 @@ export type Turner = {
   /** Makes the moves now, then shows them one after another. Anything still turning jumps to its end. */
   play(moves: readonly Move[], now?: number): void;
   reset(): void;
+  /** Plays every move since the cube was last solved backwards, so you watch it solve itself. */
+  solve(now?: number): void;
   /** Jumps anything turning to its end, and drops a held layer. */
   finish(): void;
   /** Holds one layer at an angle (radians, clockwise as you look at its side) while it's being dragged. */
@@ -35,6 +48,8 @@ export function createTurner(
   let waiting: Move[] = [];
   let turning: Turning | null = null;
   let held: { layer: Layer; angle: number } | null = null;
+  // Every move since the cube was last solved, so solve() can undo them.
+  let history: Move[] = [];
   view.show(shown);
 
   function startNext(now: number): Turning | null {
@@ -48,6 +63,14 @@ export function createTurner(
     const from = -quarters * QUARTER;
     view.turnLayer(move, from);
     return { layer: move, from, startedAt: now, duration: move.turns === 2 ? HALF_TURN_MS : QUARTER_TURN_MS };
+  }
+
+  function animate(moves: readonly Move[], now: number) {
+    finish();
+    state = applyMoves(state, moves);
+    if (isInstant()) return finish();
+    waiting = [...moves];
+    turning = startNext(now);
   }
 
   function finish() {
@@ -65,15 +88,19 @@ export function createTurner(
       return state;
     },
     play(moves, now = performance.now()) {
-      finish();
-      state = applyMoves(state, moves);
-      if (isInstant()) return finish();
-      waiting = [...moves];
-      turning = startNext(now);
+      history.push(...moves);
+      animate(moves, now);
     },
     reset() {
       state = solved();
+      history = [];
       finish();
+    },
+    solve(now = performance.now()) {
+      // Merged first so a long session doesn't replay turns that cancel out.
+      const undo = invertMoves(simplifyMoves(history));
+      history = [];
+      animate(undo, now);
     },
     finish,
     hold(layer, angle) {
@@ -89,6 +116,7 @@ export function createTurner(
       const quarters = Math.round(angle / QUARTER);
       const turns = (((quarters % 4) + 4) % 4) as Turns | 0;
       if (turns) {
+        history.push({ ...layer, turns });
         state = applyMove(state, { ...layer, turns });
         shown = state;
         view.show(shown);

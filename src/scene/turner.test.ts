@@ -162,6 +162,43 @@ describe("turner", () => {
     expect(turner.state).toEqual(after("U"));
   });
 
+  it("solves by playing every move back the other way", () => {
+    const { turner, screen, rotated, play } = setup();
+    play("R U F'", 0);
+    turner.hold({ face: "L", middle: true }, 1.2);
+    turner.release(10);
+    turner.solve(20);
+    expect(turner.state).toEqual(solved());
+    // The first move back undoes the last one made: the middle turn.
+    expect(rotated()).toEqual(["L middle"]);
+    turner.update(10_000);
+    expect(screen.cube).toEqual(solved());
+  });
+
+  it("skips turns that cancel out when solving", () => {
+    const { turner, rotated, play } = setup();
+    play("R U U' R' F", 0);
+    turner.solve(0);
+    expect(rotated()).toEqual(["F"]);
+    turner.update(120);
+    expect(rotated()).toEqual([]);
+  });
+
+  it("has nothing to solve after a reset or a solve", () => {
+    const { turner, rotated, play } = setup();
+    play("R U", 0);
+    turner.reset();
+    turner.solve(0);
+    expect(rotated()).toEqual([]);
+
+    play("F", 0);
+    turner.solve(0);
+    turner.update(10_000);
+    turner.solve(10_000);
+    expect(rotated()).toEqual([]);
+    expect(turner.state).toEqual(solved());
+  });
+
   it("resets to solved in the middle of a turn", () => {
     const { turner, screen, rotated, play } = setup();
     play("R U", 0);
