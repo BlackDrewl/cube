@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { NORMAL, STICKERS, type Cube, type Face } from "../cube/cube";
+import { NORMAL, STICKERS, depthOf, type Cube, type Face, type Layer } from "../cube/cube";
 
 // Sizes in scene units; blocks sit 1 unit apart, so 0.96 leaves a thin dark gap between them.
 const BLOCK_SIZE = 0.96;
@@ -24,10 +24,10 @@ export type CubeView = {
   /** Repaints every sticker from the cube state. */
   show(cube: Cube): void;
   /**
-   * Rotates one side's layer, in radians, clockwise as you look at that side.
+   * Rotates one layer, in radians, clockwise as you look at the side it's named after.
    * 0 puts it back. Put one layer back before rotating another: they share blocks.
    */
-  turnLayer(face: Face, angle: number): void;
+  turnLayer(layer: Layer, angle: number): void;
 };
 
 export function createCubeView(): CubeView {
@@ -76,10 +76,10 @@ export function createCubeView(): CubeView {
         sticker.material = STICKER_MATERIAL[cube[i]];
       });
     },
-    turnLayer(face, angle) {
-      const axis = new THREE.Vector3(...NORMAL[face]);
+    turnLayer(layer, angle) {
+      const axis = new THREE.Vector3(...NORMAL[layer.face]);
       for (const [block, home] of homes) {
-        if (home.dot(axis) !== 1) continue;
+        if (home.dot(axis) !== depthOf(layer)) continue;
         // Positive angles are anticlockwise in Three.js, hence the minus.
         block.position.copy(home).applyAxisAngle(axis, -angle);
         block.quaternion.setFromAxisAngle(axis, -angle);

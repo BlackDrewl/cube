@@ -1,21 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { FACES, applyMoves, solved, type Cube, type Face } from "../cube/cube";
+import { LAYERS, applyMoves, solved, type Cube, type Layer } from "../cube/cube";
 import { parseMoves } from "../cube/notation";
 import { createTurner } from "./turner";
 
 const after = (alg: string) => applyMoves(solved(), parseMoves(alg));
 
 function setup(isInstant?: () => boolean) {
-  const angles = new Map<Face, number>(FACES.map((f) => [f, 0]));
+  // Keyed "R" for a side's layer and "L middle" for a middle one.
+  const name = (layer: Layer) => `${layer.face}${layer.middle ? " middle" : ""}`;
+  const angles = new Map<string, number>(LAYERS.map((l) => [name(l), 0]));
   const screen = { cube: [] as Cube };
   const turner = createTurner(
     {
       show: (cube) => void (screen.cube = cube),
-      turnLayer: (face, angle) => void angles.set(face, angle),
+      turnLayer: (layer, angle) => void angles.set(name(layer), angle),
     },
     isInstant,
   );
-  const rotated = () => FACES.filter((f) => Math.abs(angles.get(f) ?? 0) > 1e-9);
+  const rotated = () => [...angles].filter(([, angle]) => Math.abs(angle) > 1e-9).map(([layer]) => layer);
   return { turner, angles, screen, rotated, play: (alg: string, now: number) => turner.play(parseMoves(alg), now) };
 }
 
@@ -96,7 +98,7 @@ describe("turner", () => {
   it("holds a dragged layer without changing the cube", () => {
     const { turner, angles, play } = setup();
     play("U", 0);
-    turner.hold("R", 0.3);
+    turner.hold({ face: "R" }, 0.3);
     expect(angles.get("R")).toBe(0.3);
     expect(turner.state).toEqual(after("U"));
   });
@@ -105,14 +107,14 @@ describe("turner", () => {
     const { turner, screen, rotated, play } = setup();
     play("R U", 0);
     turner.update(60);
-    turner.hold("F", 0.1);
+    turner.hold({ face: "F" }, 0.1);
     expect(rotated()).toEqual(["F"]);
     expect(screen.cube).toEqual(after("R U"));
   });
 
   it("springs back when let go before an eighth of a turn", () => {
     const { turner, angles, rotated } = setup();
-    turner.hold("R", 0.7);
+    turner.hold({ face: "R" }, 0.7);
     turner.release(0);
     expect(turner.state).toEqual(solved());
     expect(angles.get("R")).toBeCloseTo(0.7);
@@ -122,7 +124,7 @@ describe("turner", () => {
 
   it("settles into the move when let go past an eighth of a turn", () => {
     const { turner, angles, screen, rotated } = setup();
-    turner.hold("R", 0.9);
+    turner.hold({ face: "R" }, 0.9);
     turner.release(0);
     expect(turner.state).toEqual(after("R"));
     expect(screen.cube).toEqual(after("R"));
@@ -133,19 +135,27 @@ describe("turner", () => {
 
   it("makes a prime or a double depending on how far it was dragged", () => {
     const prime = setup();
-    prime.turner.hold("R", -1.2);
+    prime.turner.hold({ face: "R" }, -1.2);
     prime.turner.release(0);
     expect(prime.turner.state).toEqual(after("R'"));
 
     const double = setup();
-    double.turner.hold("R", -3);
+    double.turner.hold({ face: "R" }, -3);
     double.turner.release(0);
     expect(double.turner.state).toEqual(after("R2"));
   });
 
+  it("turns a middle layer like any other", () => {
+    const { turner, angles } = setup();
+    turner.hold({ face: "L", middle: true }, 0.9);
+    expect(angles.get("L middle")).toBe(0.9);
+    turner.release(0);
+    expect(turner.state).toEqual(after("M"));
+  });
+
   it("drops a held layer when a key is pressed", () => {
     const { turner, angles, play } = setup();
-    turner.hold("R", 1.2);
+    turner.hold({ face: "R" }, 1.2);
     play("U", 0);
     expect(angles.get("R")).toBe(0);
     turner.release(0);
