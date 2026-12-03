@@ -32,5 +32,5 @@ export function viewFrame(towardsViewer: Vec3, screenUp: Vec3): ViewFrame {
 
 /** Turns moves read from the viewer's side into moves on the cube's actual sides. */
 export function orientMoves(moves: readonly Move[], frame: ViewFrame): Move[] {
-  return moves.map(({ face, turns }) => ({ face: frame[face], turns }));
+  return moves.map((move) => ({ ...move, face: frame[move.face] }));
 }

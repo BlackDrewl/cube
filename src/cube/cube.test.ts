@@ -38,6 +38,20 @@ describe.each(FACES)("turning %s", (f) => {
   });
 });
 
+describe.each(["M", "E", "S"])("turning the middle slice %s", (slice) => {
+  it("unsolves the cube", () => {
+    expect(isSolved(run(slice))).toBe(false);
+  });
+
+  it("comes back to solved after 4 quarter turns", () => {
+    expect(isSolved(run(`${slice} ${slice} ${slice} ${slice}`))).toBe(true);
+  });
+
+  it("is undone by its prime", () => {
+    expect(isSolved(run(`${slice} ${slice}'`))).toBe(true);
+  });
+});
+
 // These pin each turn's direction, which the round-trip tests above can't tell apart.
 describe("turn directions", () => {
   it("R lifts the front's right column onto the top", () => {
@@ -53,8 +67,27 @@ describe("turn directions", () => {
   });
 });
 
+describe("middle slice directions", () => {
+  it("M turns like L, pulling the back's middle column onto the top", () => {
+    expect(face(run("M"), "U")).toEqual(["U", "B", "U", "U", "B", "U", "U", "B", "U"]);
+  });
+
+  it("E turns like D, bringing the left's middle row round to the front", () => {
+    expect(face(run("E"), "F").slice(3, 6)).toEqual(["L", "L", "L"]);
+  });
+
+  it("S turns like F, swinging the left's middle column onto the top's middle row", () => {
+    expect(face(run("S"), "U").slice(3, 6)).toEqual(["L", "L", "L"]);
+  });
+
+  it("counts as solved when the whole cube has been turned over", () => {
+    // R M' L' turns every layer together, which moves the centres but leaves each side one colour.
+    expect(isSolved(run("R M' L'"))).toBe(true);
+  });
+});
+
 describe("sequences", () => {
-  const scramble = "R U2 F' L D2 B R' U F2 L' D B2 U' R2 F";
+  const scramble = "R U2 F' L D2 B R' U F2 L' D B2 U' R2 F M E2 S'";
 
   it("keeps 9 stickers of each colour", () => {
     expect(countColours(run(scramble))).toEqual([9, 9, 9, 9, 9, 9]);

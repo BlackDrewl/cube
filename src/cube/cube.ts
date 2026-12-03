@@ -11,7 +11,12 @@ export type Cube = readonly Face[];
 
 /** Clockwise quarter turns as you look at the face: 1 = R, 2 = R2, 3 = R'. */
 export type Turns = 1 | 2 | 3;
-export type Move = { face: Face; turns: Turns };
+/**
+ * A layer is named after the side it turns like: that side's own layer, or with `middle`
+ * the slice just inside it. Standard notation's M is L's middle, E is D's and S is F's.
+ */
+export type Layer = { face: Face; middle?: boolean };
+export type Move = Layer & { turns: Turns };
 
 /** position is the centre of the small block the sticker sits on (each axis -1, 0 or 1). */
 export type Sticker = { face: Face; position: Vec3; normal: Vec3 };
@@ -53,35 +58,39 @@ export const STICKERS: readonly Sticker[] = FACES.flatMap((face) => {
 const key = (position: Vec3, normal: Vec3) => `${position}|${normal}`;
 const INDEX = new Map(STICKERS.map((s, i) => [key(s.position, s.normal), i]));
 
-// The result's [i] is where sticker i ends up after one clockwise turn of that face.
-function quarterTurn(face: Face): readonly number[] {
-  const n = NORMAL[face];
+export const LAYERS: readonly Layer[] = FACES.flatMap((face) => [{ face }, { face, middle: true }]);
+
+export const sameLayer = (a: Layer, b: Layer) => a.face === b.face && !a.middle === !b.middle;
+
+/** How far a layer's blocks sit along its side's normal: 1 for the side itself, 0 for its middle. */
+export const depthOf = (layer: Layer) => (layer.middle ? 0 : 1);
+
+const layerKey = (layer: Layer) => `${layer.face}${layer.middle ? " middle" : ""}`;
+
+// The result's [i] is where sticker i ends up after one clockwise turn of that layer.
+function quarterTurn(layer: Layer): readonly number[] {
+  const n = NORMAL[layer.face];
   return STICKERS.map((s, i) => {
-    if (dot(s.position, n) !== 1) return i;
+    if (dot(s.position, n) !== depthOf(layer)) return i;
     const to = INDEX.get(key(turnClockwise(s.position, n), turnClockwise(s.normal, n)));
-    if (to === undefined) throw new Error(`Turning ${face} lost sticker ${i}`);
+    if (to === undefined) throw new Error(`Turning ${layerKey(layer)} lost sticker ${i}`);
     return to;
   });
 }
 
-const QUARTER_TURN: Record<Face, readonly number[]> = {
-  U: quarterTurn("U"),
-  R: quarterTurn("R"),
-  F: quarterTurn("F"),
-  D: quarterTurn("D"),
-  L: quarterTurn("L"),
-  B: quarterTurn("B"),
-};
+const QUARTER_TURN = new Map(LAYERS.map((layer) => [layerKey(layer), quarterTurn(layer)]));
 
 export function solved(): Cube {
   return FACES.flatMap((face) => Array<Face>(9).fill(face));
 }
 
-export function applyMove(cube: Cube, { face, turns }: Move): Cube {
+export function applyMove(cube: Cube, move: Move): Cube {
+  const quarter = QUARTER_TURN.get(layerKey(move));
+  if (!quarter) throw new Error(`Unknown layer ${layerKey(move)}`);
   let state = cube;
-  for (let t = 0; t < turns; t++) {
+  for (let t = 0; t < move.turns; t++) {
     const next = new Array<Face>(state.length);
-    QUARTER_TURN[face].forEach((to, from) => {
+    quarter.forEach((to, from) => {
       next[to] = state[from];
     });
     state = next;
@@ -95,10 +104,10 @@ export function applyMoves(cube: Cube, moves: readonly Move[]): Cube {
 
 /** The sequence that undoes `moves`: reversed, each turned the other way. */
 export function invertMoves(moves: readonly Move[]): Move[] {
-  return moves.toReversed().map(({ face, turns }) => ({ face, turns: (4 - turns) as Turns }));
+  return moves.toReversed().map((move) => ({ ...move, turns: (4 - move.turns) as Turns }));
 }
 
-// Face turns never move the centres, so one colour per face means solved.
+// Middle turns move the centres, so any one colour per side counts, not just the side's starting colour.
 export function isSolved(cube: Cube): boolean {
   return FACES.every((_, f) => cube.slice(f * 9, f * 9 + 9).every((colour) => colour === cube[f * 9]));
 }

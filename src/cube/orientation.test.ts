@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMoves } from "./notation";
+import { formatMoves, parseMoves } from "./notation";
 import { orientMoves, viewFrame } from "./orientation";
 
 const UP = [0, 1, 0] as const;
@@ -32,5 +32,10 @@ describe("orientMoves", () => {
   it("turns R into the side that is on your right", () => {
     const frame = viewFrame([1, 0, 0], UP);
     expect(orientMoves(parseMoves("R U F'"), frame)).toEqual(parseMoves("B U R'"));
+  });
+
+  it("keeps middle slices in the middle, turning like the side they follow", () => {
+    const frame = viewFrame([1, 0, 0], UP);
+    expect(formatMoves(orientMoves(parseMoves("M E S"), frame))).toBe("S E M'");
   });
 });

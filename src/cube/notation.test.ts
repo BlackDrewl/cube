@@ -17,6 +17,14 @@ describe("parseMoves", () => {
     ]);
   });
 
+  it("reads middle slices as the middle of the side they turn like", () => {
+    expect(parseMoves("M E' S2")).toEqual([
+      { face: "L", middle: true, turns: 1 },
+      { face: "D", middle: true, turns: 3 },
+      { face: "F", middle: true, turns: 2 },
+    ]);
+  });
+
   it("reads empty text as no moves", () => {
     expect(parseMoves("   ")).toEqual([]);
   });
@@ -28,7 +36,12 @@ describe("parseMoves", () => {
 
 describe("formatMoves", () => {
   it("writes moves back in standard notation", () => {
-    const alg = "R U R' U' F2 B'";
+    const alg = "R U R' U' F2 B' M E' S2";
     expect(formatMoves(parseMoves(alg))).toBe(alg);
+  });
+
+  it("writes the middle of a side opposite a slice's own as that slice turned the other way", () => {
+    expect(formatMoves([{ face: "R", middle: true, turns: 1 }])).toBe("M'");
+    expect(formatMoves([{ face: "U", middle: true, turns: 2 }])).toBe("E2");
   });
 });
