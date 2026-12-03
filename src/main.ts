@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { parseMoves } from "./cube/notation";
 import { orientMoves, viewFrame } from "./cube/orientation";
+import type { Move } from "./cube/cube";
 import { moveForKey, orbitForKey } from "./input/keys";
+import { enableMenuPad } from "./input/menuPad";
 import { enablePointerInput } from "./input/pointer";
 import { createCameraRig } from "./scene/cameraRig";
 import { createCubeView } from "./scene/cubeView";
@@ -49,12 +51,17 @@ function currentFrame() {
 
 enablePointerInput(canvas, camera, turner, rig);
 
+const turn = (move: Move) => turner.play(orientMoves([move], currentFrame()));
+
 window.addEventListener("keydown", (event) => {
   const move = moveForKey(event);
-  if (move) return turner.play(orientMoves([move], currentFrame()));
+  if (move) return turn(move);
   const swing = orbitForKey(event);
   if (swing) rig.swing(...swing);
 });
+
+const pad = document.querySelector<HTMLElement>(".menu-pad");
+if (pad) enableMenuPad(pad, turn, (yaw, pitch) => rig.swing(yaw, pitch));
 
 declare global {
   interface Window {
