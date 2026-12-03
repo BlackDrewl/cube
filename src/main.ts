@@ -55,7 +55,7 @@ function currentFrame() {
   return viewFrame([towards.x, towards.y, towards.z], [up.x, up.y, up.z]);
 }
 
-enableLayerDrag(canvas, camera, view.object, turner);
+enableLayerDrag(canvas, camera, turner);
 
 window.addEventListener("keydown", (event) => {
   const move = moveForKey(event);
