@@ -34,32 +34,33 @@
           <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the whole cube</dd>
         </dl>
 
-        <div class="menu-pad" role="group" aria-label="Moves">
-          <div class="pad-grid">
-            <button type="button" data-key="R" aria-label="Right">R</button>
-            <button type="button" data-key="L" aria-label="Left">L</button>
-            <button type="button" data-key="U" aria-label="Up">U</button>
-            <button type="button" data-key="D" aria-label="Down">D</button>
-            <button type="button" data-key="F" aria-label="Front">F</button>
-            <button type="button" data-key="B" aria-label="Back">B</button>
-            <button type="button" data-key="M" aria-label="Middle">M</button>
-            <button type="button" data-key="E" aria-label="Equator">E</button>
-            <button type="button" data-key="S" aria-label="Standing">S</button>
-          </div>
-          <button type="button" class="pad-toggle" data-reverse aria-pressed="false">Other way</button>
-          <div class="pad-grid pad-arrows">
-            <button type="button" data-key="ArrowLeft" aria-label="Turn the whole cube left">←</button>
-            <button type="button" data-key="ArrowRight" aria-label="Turn the whole cube right">→</button>
-            <button type="button" data-key="ArrowUp" aria-label="Tip the whole cube up">↑</button>
-            <button type="button" data-key="ArrowDown" aria-label="Tip the whole cube down">↓</button>
-          </div>
-        </div>
+        <label class="pad-switch">
+          <span>Buttons on screen</span>
+          <input type="checkbox" role="switch" id="pad-switch" checked />
+        </label>
       </details>
 
       <details>
         <summary>Leaderboard</summary>
         <p class="menu-soon">Coming soon.</p>
       </details>
+    </div>
+
+    <div class="pad" role="group" aria-label="Moves">
+      <button type="button" data-key="R" aria-label="Right">R</button>
+      <button type="button" data-key="L" aria-label="Left">L</button>
+      <button type="button" data-key="U" aria-label="Up">U</button>
+      <button type="button" data-key="D" aria-label="Down">D</button>
+      <button type="button" data-key="F" aria-label="Front">F</button>
+      <button type="button" data-key="B" aria-label="Back">B</button>
+      <button type="button" data-key="M" aria-label="Middle">M</button>
+      <button type="button" data-key="E" aria-label="Equator">E</button>
+      <button type="button" data-key="S" aria-label="Standing">S</button>
+      <button type="button" class="pad-toggle" data-reverse aria-pressed="false">Other way</button>
+      <button type="button" class="pad-arrow" data-key="ArrowLeft" aria-label="Turn the whole cube left">←</button>
+      <button type="button" class="pad-arrow" data-key="ArrowRight" aria-label="Turn the whole cube right">→</button>
+      <button type="button" class="pad-arrow" data-key="ArrowUp" aria-label="Tip the whole cube up">↑</button>
+      <button type="button" class="pad-arrow" data-key="ArrowDown" aria-label="Tip the whole cube down">↓</button>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

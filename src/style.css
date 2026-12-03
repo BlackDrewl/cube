@@ -146,55 +146,106 @@ body {
   color: var(--muted);
 }
 
-.menu-pad {
+.pad-switch {
   display: none;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.pad-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.pad-switch input {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  cursor: pointer;
+}
+
+.pad-switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 150ms ease;
+}
+
+.pad-switch input:checked::after {
+  transform: translateX(16px);
+  background: var(--text);
+}
+
+.pad {
+  display: none;
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  left: var(--gutter);
+  max-width: 420px;
+  margin: 0 auto;
+  /* 12 columns: six letters a row, the toggle across half, four arrows a row. */
+  grid-template-columns: repeat(12, 1fr);
   gap: 6px;
 }
 
-.pad-grid.pad-arrows {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.menu-pad button {
+.pad button {
+  grid-column: span 2;
   /* 44px: the smallest comfortable tap target on a phone. */
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(17 19 24 / 0.7);
   color: var(--text);
   font: 15px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.menu-pad button:active {
+.pad button:active {
   background: rgb(255 255 255 / 0.12);
 }
 
-.menu-pad .pad-toggle {
+.pad .pad-toggle {
+  grid-column: span 6;
   font-family: inherit;
   font-size: 14px;
   color: var(--muted);
 }
 
-.menu-pad .pad-toggle[aria-pressed="true"] {
+.pad .pad-toggle[aria-pressed="true"] {
   border-color: var(--text);
   color: var(--text);
 }
 
-/* Phones and tablets without a keyboard: the keys become buttons to tap instead of a list. */
+.pad .pad-arrow {
+  grid-column: span 3;
+}
+
+/* Phones and tablets without a keyboard: the key list makes way for buttons on screen, with a switch. */
 @media (hover: none) and (pointer: coarse) {
   .menu-keys dl {
     display: none;
   }
 
-  .menu-pad {
+  .pad-switch {
+    display: flex;
+  }
+
+  .pad {
     display: grid;
   }
+}
+
+/* After the media query so the switch wins when it's off. */
+body:has(#pad-switch:not(:checked)) .pad {
+  display: none;
 }

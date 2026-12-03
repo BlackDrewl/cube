@@ -3,7 +3,7 @@ import { parseMoves } from "./cube/notation";
 import { orientMoves, viewFrame } from "./cube/orientation";
 import type { Move } from "./cube/cube";
 import { moveForKey, orbitForKey } from "./input/keys";
-import { enableMenuPad } from "./input/menuPad";
+import { enablePad, rememberPadSwitch } from "./input/pad";
 import { enablePointerInput } from "./input/pointer";
 import { createCameraRig } from "./scene/cameraRig";
 import { createCubeView } from "./scene/cubeView";
@@ -60,8 +60,10 @@ window.addEventListener("keydown", (event) => {
   if (swing) rig.swing(...swing);
 });
 
-const pad = document.querySelector<HTMLElement>(".menu-pad");
-if (pad) enableMenuPad(pad, turn, (yaw, pitch) => rig.swing(yaw, pitch));
+const pad = document.querySelector<HTMLElement>(".pad");
+if (pad) enablePad(pad, turn, (yaw, pitch) => rig.swing(yaw, pitch));
+const padSwitch = document.querySelector<HTMLInputElement>("#pad-switch");
+if (padSwitch) rememberPadSwitch(padSwitch);
 
 declare global {
   interface Window {
