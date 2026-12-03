@@ -7,6 +7,8 @@ const BLOCK_SIZE = 0.96;
 const STICKER_SIZE = 0.8;
 // Lifts stickers just off the block so the two surfaces don't flicker against each other.
 const STICKER_LIFT = 0.002;
+/** Half the width of the whole cube, from its centre to the outside of the stickers. */
+export const CUBE_HALF_WIDTH = 1 + BLOCK_SIZE / 2 + STICKER_LIFT;
 
 const material = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.35 });
 

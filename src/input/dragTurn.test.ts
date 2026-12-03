@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NORMAL, STICKERS } from "../cube/cube";
 import { cross, dot, scale, type Vec3 } from "../cube/vec";
-import { dragTurn } from "./dragTurn";
+import { dragTurn, spotAt } from "./dragTurn";
 
 const AXES: Vec3[] = [
   [1, 0, 0],
@@ -39,5 +39,17 @@ describe("dragTurn", () => {
         expect(dot(moves, along)).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe("spotAt", () => {
+  it("finds the sticker under a point on the outside", () => {
+    expect(spotAt([1.48, 0.2, -0.9])).toEqual({ grid: [1, 0, -1], normal: [1, 0, 0] });
+    expect(spotAt([-0.3, -1.48, 1.1])).toEqual({ grid: [0, -1, 1], normal: [0, -1, 0] });
+  });
+
+  it("counts the black gaps and edges as the nearest sticker", () => {
+    expect(spotAt([0.49, 1.48, 0])).toEqual({ grid: [0, 1, 0], normal: [0, 1, 0] });
+    expect(spotAt([1.45, 1.48, 1.4])).toEqual({ grid: [1, 1, 1], normal: [0, 1, 0] });
   });
 });
