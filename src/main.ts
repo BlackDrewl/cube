@@ -65,6 +65,8 @@ if (pad) enablePad(pad, turn, (yaw, pitch) => rig.swing(yaw, pitch));
 const padSwitch = document.querySelector<HTMLInputElement>("#pad-switch");
 if (padSwitch) rememberPadSwitch(padSwitch);
 
+document.querySelector(".solve-button")?.addEventListener("click", () => turner.solve());
+
 declare global {
   interface Window {
     cube?: { apply(alg: string): void; reset(): void };

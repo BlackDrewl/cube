@@ -41,13 +41,11 @@ body {
   color: var(--text);
 }
 
-.menu-button {
+.corner-button {
   position: fixed;
   top: var(--gutter);
-  left: var(--gutter);
   display: grid;
   place-items: center;
-  width: 40px;
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -56,9 +54,21 @@ body {
   cursor: pointer;
 }
 
-.menu-button:hover,
-.menu-button:focus-visible {
+.corner-button:hover,
+.corner-button:focus-visible {
   color: var(--text);
+}
+
+.menu-button {
+  left: var(--gutter);
+  width: 40px;
+}
+
+.solve-button {
+  right: var(--gutter);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
 }
 
 .menu {
