@@ -20,6 +20,9 @@ type Drag = {
   turn?: Locked;
 };
 
+const distanceFromAxis = (point: THREE.Vector3, axis: Vec3) =>
+  point.clone().projectOnPlane(new THREE.Vector3(...axis)).length();
+
 const AXES: Vec3[] = [
   [1, 0, 0],
   [0, 1, 0],
@@ -30,7 +33,7 @@ const AXES: Vec3[] = [
  * Dragging anywhere on the cube, black edges included, turns the layer under the pointer.
  * Dragging the background, and pinching, are left to the orbit controls.
  */
-export function enableLayerDrag(canvas: HTMLCanvasElement, camera: THREE.Camera, turner: Turner) {
+export function enableLayerDrag(canvas: HTMLCanvasElement, camera: THREE.Camera, turner: Turner, onGrab: () => void) {
   const raycaster = new THREE.Raycaster();
   // The whole cube as one box, so a touch on a gap or a rounded edge still counts as the cube.
   const outside = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3().setScalar(CUBE_HALF_WIDTH * 2));
@@ -70,7 +73,9 @@ export function enableLayerDrag(canvas: HTMLCanvasElement, camera: THREE.Camera,
     return {
       ...dragTurn(grid, normal, along),
       screenDirection: best.onScreen.clone().normalize().multiplyScalar(sign),
-      pxPerRadian: best.onScreen.length() / NUDGE,
+      // Points further from the axis travel further per turn; scaling every spot to a centre sticker's
+      // distance means a corner needs no longer a drag than a centre.
+      pxPerRadian: (best.onScreen.length() / NUDGE) * (CUBE_HALF_WIDTH / distanceFromAxis(point, best.axis)),
     };
   }
 
@@ -103,6 +108,7 @@ export function enableLayerDrag(canvas: HTMLCanvasElement, camera: THREE.Camera,
       if (!point) return;
 
       event.stopPropagation();
+      onGrab();
       // The cube might be mid-turn; the drag starts from where the turn ends.
       turner.finish();
       canvas.setPointerCapture(event.pointerId);

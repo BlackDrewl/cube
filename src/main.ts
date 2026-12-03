@@ -55,7 +55,14 @@ function currentFrame() {
   return viewFrame([towards.x, towards.y, towards.z], [up.x, up.y, up.z]);
 }
 
-enableLayerDrag(canvas, camera, turner);
+// Holding the cube should hold the camera still too. OrbitControls has no public way to cancel the glide
+// it eases out after a drag; _sphericalDelta is the rotation it has left to apply (three 0.187).
+function stopCamera() {
+  (controls as unknown as { _sphericalDelta: THREE.Spherical })._sphericalDelta.set(0, 0, 0);
+  orbit.stop();
+}
+
+enableLayerDrag(canvas, camera, turner, stopCamera);
 
 window.addEventListener("keydown", (event) => {
   const move = moveForKey(event);
