@@ -150,7 +150,7 @@ body {
   display: none;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  padding: 12px 0;
   font-size: 14px;
   cursor: pointer;
 }
@@ -230,9 +230,12 @@ body {
   grid-column: span 3;
 }
 
-/* Phones and tablets without a keyboard: the key list makes way for buttons on screen, with a switch. */
-@media (hover: none) and (pointer: coarse) {
-  .menu-keys dl {
+/*
+ * Phones: touch screens without a mouse, or any narrow screen. The key list makes way for buttons on
+ * screen, and their switch sits at the top of the menu where it's one tap away.
+ */
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  .menu-keys {
     display: none;
   }
 
