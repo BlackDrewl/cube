@@ -22,14 +22,13 @@ scene.background = new THREE.Color("#111318");
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
 camera.position.set(5, 4, 7);
 
-scene.add(new THREE.AmbientLight("#ffffff", 1));
-const sun = new THREE.DirectionalLight("#ffffff", 2);
-sun.position.set(5, 8, 4);
-scene.add(sun);
-// Dimmer light from the opposite side, so the back and bottom aren't flat when you turn the cube round.
-const fill = new THREE.DirectionalLight("#ffffff", 0.6);
-fill.position.set(-4, -2, -5);
-scene.add(fill);
+scene.add(new THREE.AmbientLight("#ffffff", 1.2));
+// The light rides along with the camera, so whichever sides you turn towards you are lit the same.
+// It sits up and to the right of your view (camera units), so the three sides you see shade differently.
+const headlight = new THREE.DirectionalLight("#ffffff", 2);
+headlight.position.set(3, 4, 0);
+camera.add(headlight);
+scene.add(camera);
 
 const view = createCubeView();
 scene.add(view.object);
