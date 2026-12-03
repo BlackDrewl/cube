@@ -46,11 +46,11 @@ describe("moveForKey", () => {
 });
 
 describe("orbitForKey", () => {
-  it("swings round with left and right, and over with up and down", () => {
+  it("swings a quarter turn round with left and right, and over with up and down", () => {
     expect(orbitForKey(press("ArrowLeft"))).toEqual([Math.PI / 2, 0]);
     expect(orbitForKey(press("ArrowRight"))).toEqual([-Math.PI / 2, 0]);
-    expect(orbitForKey(press("ArrowUp"))).toEqual([0, Math.PI / 4]);
-    expect(orbitForKey(press("ArrowDown"))).toEqual([0, -Math.PI / 4]);
+    expect(orbitForKey(press("ArrowUp"))).toEqual([0, Math.PI / 2]);
+    expect(orbitForKey(press("ArrowDown"))).toEqual([0, -Math.PI / 2]);
   });
 
   it("leaves Alt+arrows (back and forward) and held keys alone", () => {

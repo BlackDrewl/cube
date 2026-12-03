@@ -1,10 +1,9 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { parseMoves } from "./cube/notation";
 import { orientMoves, viewFrame } from "./cube/orientation";
 import { moveForKey, orbitForKey } from "./input/keys";
-import { enableLayerDrag } from "./input/layerDrag";
-import { createArrowOrbit } from "./scene/arrowOrbit";
+import { enablePointerInput } from "./input/pointer";
+import { createCameraRig } from "./scene/cameraRig";
 import { createCubeView } from "./scene/cubeView";
 import { createTurner } from "./scene/turner";
 import "./style.css";
@@ -27,48 +26,35 @@ scene.add(new THREE.AmbientLight("#ffffff", 1));
 const sun = new THREE.DirectionalLight("#ffffff", 2);
 sun.position.set(5, 8, 4);
 scene.add(sun);
-// Dimmer light from the opposite side, so the back faces aren't flat when you orbit round.
+// Dimmer light from the opposite side, so the back and bottom aren't flat when you turn the cube round.
 const fill = new THREE.DirectionalLight("#ffffff", 0.6);
 fill.position.set(-4, -2, -5);
 scene.add(fill);
-
-const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true;
-controls.enablePan = false;
-controls.minDistance = 6;
-controls.maxDistance = 14;
 
 const view = createCubeView();
 scene.add(view.object);
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const turner = createTurner(view, () => reducedMotion.matches);
-const orbit = createArrowOrbit(camera, controls.target, () => reducedMotion.matches);
-controls.addEventListener("start", () => orbit.stop());
+// Distances in scene units from the cube's centre.
+const rig = createCameraRig(camera, { min: 6, max: 14 }, () => reducedMotion.matches);
 
 // The cube itself never rotates, so world directions are the cube's own directions.
 // Mid-swing, moves are read from where the camera is heading: that's the view you'll see them in.
 function currentFrame() {
-  const towards = (orbit.destination() ?? camera.position.clone().sub(controls.target)).normalize();
-  // The orbit controls keep the camera upright, so screen up is world up with the viewing direction taken out.
-  const up = new THREE.Vector3(0, 1, 0).addScaledVector(towards, -towards.y).normalize();
+  const heading = rig.heading();
+  const towards = new THREE.Vector3(0, 0, 1).applyQuaternion(heading);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(heading);
   return viewFrame([towards.x, towards.y, towards.z], [up.x, up.y, up.z]);
 }
 
-// Holding the cube should hold the camera still too. OrbitControls has no public way to cancel the glide
-// it eases out after a drag; _sphericalDelta is the rotation it has left to apply (three 0.187).
-function stopCamera() {
-  (controls as unknown as { _sphericalDelta: THREE.Spherical })._sphericalDelta.set(0, 0, 0);
-  orbit.stop();
-}
-
-enableLayerDrag(canvas, camera, turner, stopCamera);
+enablePointerInput(canvas, camera, turner, rig);
 
 window.addEventListener("keydown", (event) => {
   const move = moveForKey(event);
   if (move) return turner.play(orientMoves([move], currentFrame()));
   const swing = orbitForKey(event);
-  if (swing) orbit.nudge(...swing);
+  if (swing) rig.swing(...swing);
 });
 
 declare global {
@@ -99,9 +85,7 @@ new ResizeObserver(() => {
 }).observe(canvas);
 
 renderer.setAnimationLoop((now) => {
-  orbit.update(now);
-  // Damping eases the camera to a stop, so it needs updating every frame.
-  controls.update();
+  rig.update(now);
   turner.update(now);
   renderer.render(scene, camera);
 });

@@ -4,14 +4,13 @@ import { parseMoves } from "../cube/notation";
 type KeyPress = Pick<KeyboardEvent, "key" | "shiftKey" | "ctrlKey" | "metaKey" | "altKey" | "repeat">;
 
 const QUARTER = Math.PI / 2;
-const EIGHTH = Math.PI / 4;
 
-/** [around the vertical, towards the bottom] in radians. The cube turns the way the arrow points, as when dragging it. */
+/** [yaw, pitch] for the camera rig, in radians. The cube turns the way the arrow points, as when dragging it. */
 const ORBIT: Record<string, readonly [number, number]> = {
   ArrowLeft: [QUARTER, 0],
   ArrowRight: [-QUARTER, 0],
-  ArrowUp: [0, EIGHTH],
-  ArrowDown: [0, -EIGHTH],
+  ArrowUp: [0, QUARTER],
+  ArrowDown: [0, -QUARTER],
 };
 
 const TURN_KEY = /^[URFDLBMES]$/;
