@@ -26,3 +26,133 @@ body {
   /* Drags on the canvas turn the cube instead of scrolling or zooming the page */
   touch-action: none;
 }
+
+:root {
+  /* The page's own near-black, so the menu sits in the dark rather than on a grey card. */
+  --surface: rgb(17 19 24 / 0.96);
+  --line: rgb(255 255 255 / 0.08);
+  --text: #e6e7ea;
+  --muted: #8b8f98;
+  --gutter: 16px;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+}
+
+.menu-button {
+  position: fixed;
+  top: var(--gutter);
+  left: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.menu-button:hover,
+.menu-button:focus-visible {
+  color: var(--text);
+}
+
+.menu {
+  /* Popovers centre themselves by default; this one opens under its button. */
+  inset: auto;
+  top: calc(var(--gutter) + 48px);
+  left: var(--gutter);
+  width: min(280px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - var(--gutter) * 2 - 48px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.menu details + details {
+  border-top: 1px solid var(--line);
+}
+
+.menu summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu summary::after {
+  content: "+";
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.menu details[open] summary::after {
+  content: "−";
+}
+
+.menu summary:hover,
+.menu summary:focus-visible {
+  color: var(--text);
+}
+
+.menu details > :last-child {
+  margin-bottom: 14px;
+}
+
+.menu dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.menu dl + dl {
+  margin-top: 12px;
+}
+
+.menu kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.05);
+  font: 12px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace;
+  text-align: center;
+}
+
+.menu-soon {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Phones and tablets without a keyboard: keys don't apply there. */
+@media (hover: none) and (pointer: coarse) {
+  .menu-keys {
+    display: none;
+  }
+
+  .menu-keys + details {
+    border-top: 0;
+  }
+}

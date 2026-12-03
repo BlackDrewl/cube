@@ -8,6 +8,39 @@
   </head>
   <body>
     <canvas id="scene"></canvas>
+
+    <button class="menu-button" popovertarget="menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    <div id="menu" class="menu" popover>
+      <details class="menu-keys">
+        <summary>Keys</summary>
+        <dl>
+          <dt><kbd>R</kbd></dt><dd>Right</dd>
+          <dt><kbd>L</kbd></dt><dd>Left</dd>
+          <dt><kbd>U</kbd></dt><dd>Up (top)</dd>
+          <dt><kbd>D</kbd></dt><dd>Down (bottom)</dd>
+          <dt><kbd>F</kbd></dt><dd>Front</dd>
+          <dt><kbd>B</kbd></dt><dd>Back</dd>
+          <dt><kbd>M</kbd></dt><dd>Middle, between L and R</dd>
+          <dt><kbd>E</kbd></dt><dd>Equator, between U and D</dd>
+          <dt><kbd>S</kbd></dt><dd>Standing, between F and B</dd>
+        </dl>
+        <dl>
+          <dt><kbd>Shift</kbd></dt><dd>Turn the other way</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the whole cube</dd>
+        </dl>
+      </details>
+
+      <details>
+        <summary>Leaderboard</summary>
+        <p class="menu-soon">Coming soon.</p>
+      </details>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
