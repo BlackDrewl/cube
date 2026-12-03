@@ -9,6 +9,9 @@ import { dragTurn, spotAt, type DragTurn } from "./dragTurn";
 const LOCK_PX = 6;
 // A small turn in radians, used to see which way the touched point moves on screen when a layer turns.
 const NUDGE = 0.01;
+// Turn speed: dragging this far (in cube units, as the cube looks on screen) turns a layer one radian.
+// Smaller is quicker; 0.8 is about 100px for a quarter turn at the starting zoom.
+const DRAG_RADIUS = 0.8;
 // Dragging the background across the full height of the canvas turns the cube all the way round.
 const TUMBLE_PER_HEIGHT = 2 * Math.PI;
 // Mouse wheel zoom: each pixel of scroll changes the distance by this fraction.
@@ -20,9 +23,6 @@ type Gesture =
   | Turning
   | { kind: "tumble"; pointerId: number }
   | { kind: "pinch"; startGap: number; startDistance: number };
-
-const distanceFromAxis = (point: THREE.Vector3, axis: Vec3) =>
-  point.clone().projectOnPlane(new THREE.Vector3(...axis)).length();
 
 const AXES: Vec3[] = [
   [1, 0, 0],
@@ -54,6 +54,12 @@ export function enablePointerInput(canvas: HTMLCanvasElement, camera: THREE.Came
     return new THREE.Vector2((ndc.x * canvas.clientWidth) / 2, (-ndc.y * canvas.clientHeight) / 2);
   }
 
+  /** How many pixels one scene unit spans at the cube's centre, which follows the zoom. */
+  function pxPerUnit(): number {
+    const sideways = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    return toScreen(sideways).sub(toScreen(new THREE.Vector3())).length();
+  }
+
   /**
    * The touched layer can turn round either axis lying on its side. For each, see which way the touched
    * point would move on screen, and pick the one that looks most like the way the pointer went.
@@ -74,9 +80,9 @@ export function enablePointerInput(canvas: HTMLCanvasElement, camera: THREE.Came
     return {
       ...dragTurn(grid, normal, along),
       screenDirection: best.onScreen.clone().normalize().multiplyScalar(sign),
-      // Points further from the axis travel further per turn; scaling every spot to a centre sticker's
-      // distance means a corner needs no longer a drag than a centre.
-      pxPerRadian: (best.onScreen.length() / NUDGE) * (CUBE_HALF_WIDTH / distanceFromAxis(point, best.axis)),
+      // Measured against the cube's size on screen, not the touched spot: perspective makes a corner's path
+      // look shorter than a centre's, which made the same swipe turn corners further than middles.
+      pxPerRadian: DRAG_RADIUS * pxPerUnit(),
     };
   }
 
