@@ -18,6 +18,12 @@ describe("moveForKey", () => {
     }
   });
 
+  it("turns the middle slices with M, E and S", () => {
+    expect(moveForKey(press("m"))).toEqual({ face: "L", middle: true, turns: 1 });
+    expect(moveForKey(press("E", { shiftKey: true }))).toEqual({ face: "D", middle: true, turns: 3 });
+    expect(moveForKey(press("s"))).toEqual({ face: "F", middle: true, turns: 1 });
+  });
+
   it("makes a prime with Shift", () => {
     expect(moveForKey(press("R", { shiftKey: true }))).toEqual({ face: "R", turns: 3 });
   });
