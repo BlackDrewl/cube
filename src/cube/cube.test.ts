@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FACES, STICKERS, applyMoves, invertMoves, isSolved, solved, type Cube, type Face } from "./cube";
-import { parseMoves } from "./notation";
+import { FACES, STICKERS, applyMoves, invertMoves, isSolved, simplifyMoves, solved, type Cube, type Face } from "./cube";
+import { formatMoves, parseMoves } from "./notation";
 
 const run = (alg: string, cube: Cube = solved()) => applyMoves(cube, parseMoves(alg));
 const face = (cube: Cube, f: Face) => cube.slice(FACES.indexOf(f) * 9, FACES.indexOf(f) * 9 + 9);
@@ -107,5 +107,29 @@ describe("sequences", () => {
     const tPerm = "R U R' U' R' F R2 U' R' U' R U R' F' ";
     expect(isSolved(run(tPerm))).toBe(false);
     expect(isSolved(run(tPerm.repeat(2)))).toBe(true);
+  });
+});
+
+describe("simplifyMoves", () => {
+  const simplify = (alg: string) => formatMoves(simplifyMoves(parseMoves(alg)));
+
+  it("merges back-to-back turns of one layer", () => {
+    expect(simplify("R R")).toBe("R2");
+    expect(simplify("R R2")).toBe("R'");
+  });
+
+  it("drops turns that cancel, and keeps cancelling outwards", () => {
+    expect(simplify("R R'")).toBe("");
+    expect(simplify("R U U' R'")).toBe("");
+    expect(simplify("F R2 R2 F")).toBe("F2");
+  });
+
+  it("keeps a side and its middle apart", () => {
+    expect(simplify("L M")).toBe("L M");
+  });
+
+  it("never changes what the moves do", () => {
+    const alg = "R R U U' F2 F2 M M B' B' D L L L";
+    expect(run(formatMoves(simplifyMoves(parseMoves(alg))))).toEqual(run(alg));
   });
 });

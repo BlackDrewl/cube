@@ -107,6 +107,22 @@ export function invertMoves(moves: readonly Move[]): Move[] {
   return moves.toReversed().map((move) => ({ ...move, turns: (4 - move.turns) as Turns }));
 }
 
+/** The same moves with back-to-back turns of one layer merged: R R becomes R2, and R R' disappears. */
+export function simplifyMoves(moves: readonly Move[]): Move[] {
+  const out: Move[] = [];
+  for (const move of moves) {
+    const last = out.at(-1);
+    if (!last || !sameLayer(last, move)) {
+      out.push(move);
+      continue;
+    }
+    const turns = (last.turns + move.turns) % 4;
+    out.pop();
+    if (turns) out.push({ ...last, turns: turns as Turns });
+  }
+  return out;
+}
+
 // Middle turns move the centres, so any one colour per side counts, not just the side's starting colour.
 export function isSolved(cube: Cube): boolean {
   return FACES.every((_, f) => cube.slice(f * 9, f * 9 + 9).every((colour) => colour === cube[f * 9]));
