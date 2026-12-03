@@ -192,13 +192,13 @@ body {
   left: var(--gutter);
   max-width: 420px;
   margin: 0 auto;
-  /* 12 columns: six letters a row, the toggle across half, four arrows a row. */
-  grid-template-columns: repeat(12, 1fr);
-  gap: 6px;
+  /* 36 columns: the nine letters (4 each) fill the top row; the toggle (12) and four arrows (6 each) the next. */
+  grid-template-columns: repeat(36, 1fr);
+  gap: 4px;
 }
 
 .pad button {
-  grid-column: span 2;
+  grid-column: span 4;
   /* 44px: the smallest comfortable tap target on a phone. */
   min-height: 44px;
   border: 1px solid var(--line);
@@ -215,7 +215,7 @@ body {
 }
 
 .pad .pad-toggle {
-  grid-column: span 6;
+  grid-column: span 12;
   font-family: inherit;
   font-size: 14px;
   color: var(--muted);
@@ -227,7 +227,7 @@ body {
 }
 
 .pad .pad-arrow {
-  grid-column: span 3;
+  grid-column: span 6;
 }
 
 /*
